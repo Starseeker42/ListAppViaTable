@@ -1,0 +1,175 @@
+package com.example.listappviatable.ui.ListView
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.listappviatable.data.ListRepositoryInterface
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.cachedIn
+import com.example.listappviatable.data.DataClasses.CONTENT_PAGE_SIZE
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import java.util.concurrent.atomic.AtomicLong
+import java.util.Locale
+
+class ListViewViewModel(
+    private val repository: ListRepositoryInterface,
+    private val id: Int
+): ViewModel() {
+
+    private val _uiState = MutableStateFlow(ListViewPagingState())
+    val uiState = _uiState.asStateFlow()
+    private val generation = AtomicLong()
+    private val measurementIds = AtomicLong()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val rows = _uiState
+        .map { ListContentQuery(sort = it.sort, filters = it.activeFilters) }
+        .distinctUntilChanged()
+        .flatMapLatest { query ->
+            val currentGeneration = generation.incrementAndGet()
+            Pager(
+                config = PagingConfig(
+                    pageSize = CONTENT_PAGE_SIZE,
+                    initialLoadSize = CONTENT_PAGE_SIZE,
+                    prefetchDistance = 20,
+                    maxSize = CONTENT_PAGE_SIZE * 10,
+                    enablePlaceholders = false
+                ),
+                pagingSourceFactory = {
+                    ListContentPagingSource(
+                        repository = repository,
+                        id = id,
+                        sortColumn = query.sort.column,
+                        ascending = query.sort.ascending,
+                        filters = query.filters,
+                        onPageLoaded = { page, pageNumber, duration ->
+                            if (generation.get() == currentGeneration) {
+                                val measurement = PageLoadMeasurement(
+                                    requestId = measurementIds.incrementAndGet(),
+                                    page = pageNumber,
+                                    durationMs = duration
+                                )
+                                _uiState.update { state ->
+                                    if (state.sort == query.sort && state.activeFilters == query.filters) {
+                                        state.copy(
+                                            // Reihenfolge nicht umsortieren:
+                                            // Zeilenwerte sind positionsbezogen.
+                                            columns = page.columns,
+                                            lastPageLoad = measurement
+                                        )
+                                    } else {
+                                        state
+                                    }
+                                }
+                            }
+                        }
+                    )
+                }
+            ).flow
+        }
+        .cachedIn(viewModelScope)
+
+    fun changeSort(column: String) {
+        _uiState.update { state ->
+            if (state.columns.none { it.name == column }) {
+                state
+            } else {
+                state.copy(
+                    sort = ListContentSort(
+                        column = column,
+                        ascending = if (state.sort.column == column) {
+                            !state.sort.ascending
+                        } else {
+                            true
+                        }
+                    ),
+                    lastPageLoad = null
+                )
+            }
+        }
+    }
+
+    fun changeFilterInput(column: String, value: String) {
+        _uiState.update { state ->
+            if (state.columns.none { it.name == column }) {
+                state
+            } else {
+                state.copy(filterInputs = state.filterInputs + (column to value))
+            }
+        }
+    }
+
+    fun confirmFilter(column: String) {
+        _uiState.update { state ->
+            if (state.columns.none { it.name == column }) {
+                state
+            } else {
+                val input = state.filterInputs[column].orEmpty().trim()
+                val dataType = state.columns.first { it.name == column }.datentyp
+                    .substringBefore('(')
+                    .trim()
+                    .substringAfterLast('.')
+                    .lowercase(Locale.ROOT)
+                // SQL-CONVERT liefert für diese Typen einen Dezimalpunkt.
+                val value = if (dataType in setOf(
+                        "decimal", "numeric", "money", "smallmoney", "float", "real"
+                    )) {
+                    input.replace(',', '.')
+                } else {
+                    input
+                }
+                val filters = if (value.isEmpty()) {
+                    state.activeFilters - column
+                } else {
+                    state.activeFilters + (column to value)
+                }
+
+                if (filters == state.activeFilters) {
+                    state
+                } else {
+                    state.copy(
+                        activeFilters = filters,
+                        lastPageLoad = null
+                    )
+                }
+            }
+        }
+    }
+
+    fun clearFilter(column: String) {
+        _uiState.update { state ->
+            state.copy(
+                filterInputs = state.filterInputs - column,
+                activeFilters = state.activeFilters - column,
+                lastPageLoad = if (column in state.activeFilters) {
+                    null
+                } else {
+                    state.lastPageLoad
+                }
+            )
+        }
+    }
+
+    fun toggleFilterVisibility() {
+        _uiState.update { it.copy(filterVisible = !it.filterVisible) }
+    }
+
+    companion object {
+        fun factory(
+            repository: ListRepositoryInterface,
+            id: Int
+        ) = viewModelFactory {
+            initializer {
+                ListViewViewModel(repository, id)
+            }
+        }
+    }
+}
