@@ -30,6 +30,7 @@ class StartViewmodel(
     private val repository: ListRepositoryInterface,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
+
     private val _uiState = MutableStateFlow(
         ListAppUiState(selectedListId = savedStateHandle[SELECTED_LIST_ID]),
     )
@@ -38,6 +39,7 @@ class StartViewmodel(
 
     private var deleteJob: Job? = null
 
+    //lädt Listenauswahl
     fun loadLists(benutzer: String) {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
@@ -70,6 +72,7 @@ class StartViewmodel(
         }
     }
 
+    //speichert Schlüsselwert der ausgewählten Liste
     fun selectList(id: Int) {
         if (_uiState.value.lists.any { it.id == id }) {
             savedStateHandle[SELECTED_LIST_ID] = id
@@ -77,6 +80,7 @@ class StartViewmodel(
         }
     }
 
+    //ausgewählte Liste löschen
     fun deleteList(benutzer: String) {
 
         if(deleteJob?.isActive == true) return
@@ -108,6 +112,7 @@ class StartViewmodel(
         }
     }
 
+    //lädt Tabellenauswahl
     fun loadTables() {
        if(_uiState.value.tablesLoading) return
 
@@ -141,6 +146,7 @@ class StartViewmodel(
        }
     }
 
+    //Spalten zu ausgewählter Tabelle holen
     suspend fun getTableFields(table: SqlTables): List<SqlTableFields> {
         return repository.getTableFields(table.schema, table.name)
     }

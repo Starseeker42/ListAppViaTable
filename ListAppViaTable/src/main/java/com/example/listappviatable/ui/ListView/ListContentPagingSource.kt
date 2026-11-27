@@ -10,7 +10,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
 class ListContentPagingSource(
-    private val repository: ListRepositoryInterface,
+    private val repositoryInterface: ListRepositoryInterface,
     private val id: Int,
     private val sortColumn: String?,
     private val ascending: Boolean,
@@ -24,9 +24,7 @@ class ListContentPagingSource(
         val page = params.key ?: 1
         return try {
             val startedAt = SystemClock.elapsedRealtime()
-            // Jede API-Seite enthält höchstens 100 Zeilen. Auch REFRESH lädt
-            // genau eine Seite; initialLoadSize im Pager ist ebenfalls 100.
-            val result = repository.getListContentPage(
+            val result = repositoryInterface.getListContentPage(
                 id = id,
                 page = page,
                 sortColumn = sortColumn,

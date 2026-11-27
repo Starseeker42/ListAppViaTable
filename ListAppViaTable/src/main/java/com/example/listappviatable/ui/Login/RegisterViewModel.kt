@@ -35,7 +35,7 @@ class RegisterViewModel(
 
                 if (!erfolgreich) {
                     throw AuthActionException(
-                        "Der Benutzername ist bereits vergeben."
+                        "Registrierung fehlgeschlagen."
                     )
                 }
 

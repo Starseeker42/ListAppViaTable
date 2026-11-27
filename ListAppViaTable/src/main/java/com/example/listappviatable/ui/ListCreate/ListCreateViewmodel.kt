@@ -71,6 +71,7 @@ class ListCreateViewmodel(
         if (changed || _uiState.value.availableColumns.isEmpty()) reloadColumns()
     }
 
+    //Spaltenauswahl öffnen
     fun openColumnDialog() {
         val state = _uiState.value
         if (state.selectedTable != null && state.tableInputConfirmed) {
@@ -78,10 +79,12 @@ class ListCreateViewmodel(
         }
     }
 
+    //Spaltenauswahl schließen
     fun closeColumnDialog() {
         _uiState.update { it.copy(columnDialogOpen = false) }
     }
 
+    //Spaltenauswahl neu befüllen
     fun reloadColumns() {
         val table = _uiState.value.selectedTable ?: return
         loadJob?.cancel()
@@ -152,6 +155,7 @@ class ListCreateViewmodel(
         _uiState.update { it.copy(fields = it.fields.filterNot { field -> field.name == name }) }
     }
 
+    //Eingestellte Liste speichern
     fun saveList(
             benutzer: String,
             onSaved: () -> Unit,
@@ -169,6 +173,7 @@ class ListCreateViewmodel(
 
                 val columns = JSONArray()
                 var totalWidth = 0
+                val usedColumnNumbers = mutableSetOf<Int>()
 
                 state.fields.forEach { field ->
                     val number = field.number.toInt()
@@ -176,6 +181,12 @@ class ListCreateViewmodel(
                     totalWidth += width
                     require(number > 0 && width > 0)
                     require(field.title.isNotBlank())
+                    require(usedColumnNumbers.add(number)) {
+                        onValidationError(
+                            "Die Spaltennummer $number wurde mehrfach vergeben."
+                        )
+                        return@launch
+                    }
 
                     columns.put(
                         JSONObject()
@@ -219,11 +230,10 @@ class ListCreateViewmodel(
                 Log.e("ListCreate", "Speichern fehlgeschlagen", error)
                 onValidationError(error.userMessage())
             }
-
-            //onSaved()
         }
     }
 
+    //Im Änderungsmodus Daten der ausgewählten Liste laden
     fun loadListToUpdate(list: SqlList){
         if (updateId != list.id) return
         if (initializedListId == list.id) return
@@ -322,6 +332,7 @@ class ListCreateViewmodel(
         return retained + added
     }
 
+    //Spaltenbreite auf gewählte Spalten aufteilen
     fun distributeColumnWidths(fields: List<ColumnDraft>): List<ColumnDraft> {
         if (fields.isEmpty()) return fields
 

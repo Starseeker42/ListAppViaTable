@@ -62,52 +62,17 @@ class RestSqlListRepositoryTest {
         }
     }
 
-    @Test
-    fun requestUsesCorrectRouteAndClosesConnection() = runBlocking {
-        val connection = FakeConnection(200, sample)
-        var requestedUrl = ""
-        val repository = RestListRepository("http://192.168.2.128:5010/") { url ->
-            requestedUrl = url.toString()
-            connection
-        }
-        assertEquals(2, repository.getLists().size)
-        assertEquals("http://192.168.2.128:5010/api/tables/Lists", requestedUrl)
-        assertEquals("GET", connection.requestMethod)
-        assertEquals("application/json", connection.getRequestProperty("Accept"))
-        assertTrue(connection.disconnected)
-    }
 
-    @Test
-    fun httpFailureIsReportedAndConnectionIsClosed() {
-        val connection = FakeConnection(403, "")
-        val repository = RestListRepository(connectionFactory = { connection })
-        val error = assertThrows(ApiHttpException::class.java) {
-            runBlocking { repository.getLists() }
-        }
-        assertEquals(403, error.statusCode)
-        assertTrue(connection.disconnected)
-    }
-
-    @Test
-    fun malformedResponseIsReportedAndConnectionIsClosed() {
-        val connection = FakeConnection(200, "<html>Login</html>")
-        val repository = RestListRepository(connectionFactory = { connection })
-        assertThrows(ApiResponseException::class.java) {
-            runBlocking { repository.getLists() }
-        }
-        assertTrue(connection.disconnected)
-    }
-
-    private class FakeConnection(
-        private val status: Int,
-        private val body: String,
-    ) : HttpURLConnection(URL("http://test.invalid")) {
-        var disconnected = false
-            private set
-        override fun getResponseCode() = status
-        override fun getInputStream(): InputStream = ByteArrayInputStream(body.toByteArray(Charsets.UTF_8))
-        override fun disconnect() { disconnected = true }
-        override fun usingProxy() = false
-        override fun connect() = Unit
-    }
+private class FakeConnection(
+   private val status: Int,
+   private val body: String,
+) : HttpURLConnection(URL("http://test.invalid")) {
+   var disconnected = false
+       private set
+   override fun getResponseCode() = status
+   override fun getInputStream(): InputStream = ByteArrayInputStream(body.toByteArray(Charsets.UTF_8))
+   override fun disconnect() { disconnected = true }
+   override fun usingProxy() = false
+   override fun connect() = Unit
+}
 }

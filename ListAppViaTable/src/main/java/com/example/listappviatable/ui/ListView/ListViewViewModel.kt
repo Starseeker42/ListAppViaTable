@@ -45,7 +45,7 @@ class ListViewViewModel(
                 ),
                 pagingSourceFactory = {
                     ListContentPagingSource(
-                        repository = repository,
+                        repositoryInterface = repository,
                         id = id,
                         sortColumn = query.sort.column,
                         ascending = query.sort.ascending,
@@ -77,6 +77,7 @@ class ListViewViewModel(
         }
         .cachedIn(viewModelScope)
 
+    //Sortierung änder, Spalte und Richtung
     fun changeSort(column: String) {
         _uiState.update { state ->
             if (state.columns.none { it.name == column }) {
@@ -97,6 +98,7 @@ class ListViewViewModel(
         }
     }
 
+    //speichert Filter in Bearbeitung zu Parameter
     fun changeFilterInput(column: String, value: String) {
         _uiState.update { state ->
             if (state.columns.none { it.name == column }) {
@@ -107,6 +109,7 @@ class ListViewViewModel(
         }
     }
 
+    //gesetzte Filter bestätigen, löst neu laden der Liste aus
     fun confirmFilter(column: String) {
         _uiState.update { state ->
             if (state.columns.none { it.name == column }) {
@@ -144,6 +147,7 @@ class ListViewViewModel(
         }
     }
 
+    //Filter für bestimmte Spalte leeren
     fun clearFilter(column: String) {
         _uiState.update { state ->
             state.copy(
@@ -158,6 +162,7 @@ class ListViewViewModel(
         }
     }
 
+    //Sichtbarkeit der Filterzeile an-/ausschalten
     fun toggleFilterVisibility() {
         _uiState.update { it.copy(filterVisible = !it.filterVisible) }
     }

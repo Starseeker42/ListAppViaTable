@@ -82,7 +82,13 @@ fun ListApp(
     )
 }
 
-// Die gesamte Navigation kann ohne Datenbank und ohne ViewModel angezeigt werden.
+private fun contentMaxWidth(windowSize: WindowWidthSizeClass) = when (windowSize) {
+    WindowWidthSizeClass.Compact -> 600.dp
+    WindowWidthSizeClass.Medium -> 840.dp
+    else -> 1200.dp
+}
+
+// Testbereich
 @Preview(showBackground = true, widthDp = 360, heightDp = 740)
 @Composable
 fun ListAppPreview() = AppPreview(WindowWidthSizeClass.Compact)
@@ -97,34 +103,7 @@ fun ListAppLargePreview() = AppPreview(WindowWidthSizeClass.Expanded)
 
 @Composable
 private fun AppPreview(windowSize: WindowWidthSizeClass) {
-    /*ListAppViaTableTheme(dynamicColor = false) {
-        ListAppScreen(
-            uiState = ListAppUiState(lists = DemoListRepository.sampleLists),
-            onListSelected = {},
-            onRetry = {},
-            onLoadTables = {},
-            loadTableFields = {
-                listOf(
-                    SqlTableFields("Artikelnummer", "varchar", 31, false),
-                    SqlTableFields("Preis", "decimal", 9, true),
-                )
-            },
-            onSave = {
 
-            },
-            contentMaxWidth = contentMaxWidth(windowSize),
-            onListDeleteButtonClicked = {},
-            onLoadListContent = {},
-            loadListFields = {},
-            onUpdate = 1,
-            navController = TODO(),
-            modifier = TODO(),
-        )
-    }*/
 }
 
-private fun contentMaxWidth(windowSize: WindowWidthSizeClass) = when (windowSize) {
-    WindowWidthSizeClass.Compact -> 600.dp
-    WindowWidthSizeClass.Medium -> 840.dp
-    else -> 1200.dp
-}
+

@@ -133,6 +133,7 @@ fun ListViewScreen(
     }
 }
 
+//Vollständige Liste, Titel, Filter, Inhalt
 @Composable
 private fun ContentTable(
     uiState: ListViewPagingState,
@@ -327,6 +328,7 @@ private fun ContentTable(
     }
 }
 
+//Ladeanzeige
 @Composable
 private fun PagingStatus(
     state: LoadState,
@@ -353,6 +355,7 @@ private fun PagingStatus(
     }
 }
 
+//Dialog zum vertikalen Anzeigen einer Spalte
 @Composable
 private fun RowDetailsDialog(
     columns: List<SqlListColumn>,
@@ -388,6 +391,7 @@ private fun RowDetailsDialog(
     )
 }
 
+//Feld in Filterzeile
 @Composable
 private fun FilterField(
     value: String,
@@ -485,54 +489,3 @@ private fun validFilterInput(
 
     else -> true
 }
-
-
-/*@Preview
-@Composable
-private fun ListViewPreView() {
-    ListViewScreen(
-        content = listOf(
-            SqlListContent(
-                name = "Artikelnummer",
-                nummer = 1,
-                orientierung = "left",
-                breite = 20,
-                titel = "Artikelnummer",
-                datentyp = "varchar",
-                zeilen = listOf("00000111","00000123","00000222","00000333"),
-            ),
-            SqlListContent(
-                name = "Matchcode",
-                nummer = 2,
-                orientierung = "left",
-                breite = 20,
-                titel = "Matchcode",
-                datentyp = "varchar",
-                zeilen = listOf("GefahrgutTest1","TestArtikel","Gefahrtest2","Gefahrtest3"),
-            ),
-            SqlListContent(
-                name = "Artikelgruppe",
-                nummer = 3,
-                orientierung = "left",
-                breite = 20,
-                titel = "Artikelgruppe",
-                datentyp = "varchar",
-                zeilen = listOf("070","010","075","070"),
-            ),
-            SqlListContent(
-                name = "Hersteller",
-                nummer = 4,
-                orientierung = "left",
-                breite = 20,
-                titel = "Hersteller",
-                datentyp = "varchar",
-                zeilen = listOf("","","",""),
-            )
-        ),
-        isLoading = false,
-        errorMessage = null,
-        onRetry = {},
-        filterVisible = true,
-        contentDurationMs = null,
-    )
-}*/

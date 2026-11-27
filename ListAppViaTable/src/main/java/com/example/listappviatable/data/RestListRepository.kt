@@ -50,6 +50,7 @@ class RestListRepository(
         )
     }
 
+    //alle Listendefinitionen holen
     override suspend fun getLists(benutzer: String): List<SqlList> = withContext(Dispatchers.IO) {
         val listsUrl = URL(
             "${baseURLProvider().trimEnd('/')}/api/tables/Lists"
@@ -115,6 +116,7 @@ class RestListRepository(
         }
     }
 
+    //Spalteninformationen zu ausgewählter Liste holen
     override suspend fun getListFields(id: Int): List<SqlListFields>  = withContext(Dispatchers.IO) {
         val listsUrl = URL(
             "${baseURLProvider().trimEnd('/')}/api/tables/"+ id +"/ListFields"
@@ -162,7 +164,7 @@ class RestListRepository(
         }
     }
 
-
+    //Tabellen in Datenbank holen
     override suspend fun getTables(): List<SqlTables> = withContext(Dispatchers.IO) {
         val tablesUrl = URL(
             "${baseURLProvider().trimEnd('/')}/api/tables"
@@ -207,6 +209,7 @@ class RestListRepository(
         }
     }
 
+    //Spalteninformationen zu ausgewählter Tabelle holen
     override suspend fun getTableFields(schema: String, table: String): List<SqlTableFields> = withContext(Dispatchers.IO) {
         val tablesUrl = URL(
             "${baseURLProvider().trimEnd('/')}/api/tables/" + schema + "/" + table + "/columns"
@@ -253,6 +256,7 @@ class RestListRepository(
         }
     }
 
+    //Liste neu anlegen
     override suspend fun saveList(body: JSONObject): Int = withContext(Dispatchers.IO) {
         val url = URL(
             "${baseURLProvider().trimEnd('/')}/api/tables/WriteList"
@@ -299,6 +303,7 @@ class RestListRepository(
         }
     }
 
+    //Liste ändern
     override suspend fun updateList(id: Int, body: JSONObject): Int = withContext(Dispatchers.IO) {
         val url = URL(
             "${baseURLProvider().trimEnd('/')}/api/tables/"+ id +"/UpdateList"
@@ -334,6 +339,7 @@ class RestListRepository(
         }
     }
 
+    //Liste löschen
     override suspend fun deleteList(id: Int): Int = withContext(Dispatchers.IO) {
         val url = URL(
             "${baseURLProvider().trimEnd('/')}/api/tables/"+ id +"/DeleteList"
@@ -369,6 +375,7 @@ class RestListRepository(
         }
     }
 
+    //Liste samt Inhalt holen, seitenweise
     override suspend fun getListContentPage(
         id: Int,
         page: Int,

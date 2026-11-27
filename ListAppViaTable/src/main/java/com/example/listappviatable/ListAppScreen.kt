@@ -87,6 +87,7 @@ fun AppBar(
 ) {
     TopAppBar(
         title = { Text(stringResource(currentScreen.title)) },
+        //Navigation zu vorheriger Seite
         navigationIcon = {
             if (canNavigateBack) {
                 IconButton(onClick = navigateUp) {
@@ -97,8 +98,8 @@ fun AppBar(
                 }
             }
         },
-        //Einstellungen
         actions = {
+            //Einstellungen
             if(currentScreen == Screens.Start || currentScreen == Screens.LogIn){
                 IconButton(onClick = onSettingsClicked) {
                     Icon(
@@ -107,6 +108,7 @@ fun AppBar(
                     )
                 }
             }
+            //Filter ein-/ausblenden
             if(currentScreen == Screens.ListView){
                 if(filterVisible){
                     IconButton(onClick = onToggleFilter) {
@@ -125,6 +127,7 @@ fun AppBar(
                 }
 
             }
+            //Abmelden
             if (currentScreen != Screens.LogIn && currentScreen != Screens.Register) {
                 Button(onClick = onLogout) {
                     Text("Abmelden")
@@ -167,7 +170,7 @@ fun ListAppScreen(
         it.route == backStackEntry?.destination?.route
     } ?: Screens.Start
 
-    //Damit auch nach einer Wiederherstellung des Navigationszustands ohne gespeicherte Sitzung die Anmeldung erscheint
+    //Zurückspringen auf Anmeldebildschirm, wenn kein Benutzer eingetragen und ein anderer Bildschirm aktiv ist
     LaunchedEffect(currentScreen, benutzer) {
         val istAnmeldemaske =
             currentScreen == Screens.LogIn ||
@@ -194,10 +197,11 @@ fun ListAppScreen(
                 onRetry()
             }
         )
+
     }
-    //ViewModel für ListViewScreen, brauche ich für die TopBar
     val entry = backStackEntry
 
+    //ViewModel für ListViewScreen, wird für die TopBar benötigt
     val activeListViewModel: ListViewViewModel? =
         if (entry?.destination?.route == Screens.ListView.route) {
             val listId = checkNotNull(entry.arguments?.getInt("listId"))
@@ -223,6 +227,7 @@ fun ListAppScreen(
         false
     }
 
+    //Container für TopBar und Navigation
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
@@ -261,6 +266,7 @@ fun ListAppScreen(
                     .widthIn(max = contentMaxWidth)
                     .fillMaxWidth(),
             ) {
+                //Anmeldebildschirm
                 composable(Screens.LogIn.route) {
                     val loginViewModel: LoginViewmodel = viewModel(
                         factory = loginViewModelFactory
@@ -291,6 +297,7 @@ fun ListAppScreen(
                         }
                     )
                 }
+                //Bildschirm zum Benutzer anlegen
                 composable(Screens.Register.route) {
                     val registerViewModel: RegisterViewModel = viewModel(
                         factory = RegisterViewModel.factory(
@@ -317,6 +324,7 @@ fun ListAppScreen(
                         }
                     )
                 }
+                //Startbildschirm nach Anmeldung
                 composable(Screens.Start.route) {
                     StartScreen(
                         uiState = uiState,
@@ -341,6 +349,7 @@ fun ListAppScreen(
                         }
                     )
                 }
+                //Bildschirm zur Listenerstellung
                 composable(Screens.ListCreate.route) {
                     val createViewModel: ListCreateViewmodel = viewModel(
                         factory = ListCreateViewmodel.factory(
@@ -397,6 +406,7 @@ fun ListAppScreen(
                         benutzer = benutzer.orEmpty()
                     )
                 }
+                //Bildschirm zum Liste ändern (Listenerstellung mit Schlüsselübergabe)
                 composable(
                     route = Screens.ListEdit.route,
                     arguments = listOf(
@@ -468,6 +478,7 @@ fun ListAppScreen(
                         benutzer = benutzer.orEmpty()
                     )
                 }
+                //Bildschirm zum Liste anzeigen
                 composable(
                     route = Screens.ListView.route,
                     arguments = listOf(navArgument("listId") { type = NavType.IntType }),
@@ -484,7 +495,7 @@ fun ListAppScreen(
                     val contentState by listViewViewModel.uiState.collectAsStateWithLifecycle()
                     val rows = listViewViewModel.rows.collectAsLazyPagingItems()
 
-                    // Das Sammeln von rows startet Paging. Kein zusätzlicher Vollabruf!
+                    // Das Sammeln von rows startet Paging.
                     ListViewScreen(
                         uiState = contentState,
                         rows = rows,

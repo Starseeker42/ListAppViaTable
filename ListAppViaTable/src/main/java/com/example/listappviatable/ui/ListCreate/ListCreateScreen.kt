@@ -219,6 +219,7 @@ fun ListCreateScreen(
     }
 }
 
+//Dropdown der Tabellenauswahl
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SearchableTableDropdown(
@@ -267,6 +268,7 @@ private fun SearchableTableDropdown(
     }
 }
 
+//Dialog zur Spaltenauswahl
 @Composable
 private fun ColumnSelectionDialog(
     tableName: String,
@@ -337,6 +339,7 @@ private fun ColumnSelectionDialog(
     }
 }
 
+//Karte für ausgewählte Spalte
 @Composable
 private fun ColumnEditorRow(
     field: ColumnDraft,
@@ -387,6 +390,7 @@ private fun ColumnEditorRow(
     }
 }
 
+//Auswahl für Sichtbarkeit
 @Composable
 private fun SichtbarkeitDropdown(value: String, onChange: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
@@ -405,6 +409,7 @@ private fun SichtbarkeitDropdown(value: String, onChange: (String) -> Unit) {
     }
 }
 
+//Auswahl für Ausrichtung
 @Composable
 private fun AlignmentDropdown(value: String, onChange: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
@@ -423,6 +428,7 @@ private fun AlignmentDropdown(value: String, onChange: (String) -> Unit) {
     }
 }
 
+//Ausgewählte Spalte entfernen
 @Composable
 private fun RemoveColumnButton(name: String, onClick: () -> Unit) {
     val circleColor = MaterialTheme.colorScheme.errorContainer
