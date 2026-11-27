@@ -1,14 +1,6 @@
 package com.example.listappviatable
 
-import com.example.listappviatable.data.ApiHttpException
-import com.example.listappviatable.data.ApiResponseException
 import com.example.listappviatable.data.ListJsonParser
-import com.example.listappviatable.data.RestListRepository
-import java.io.ByteArrayInputStream
-import java.io.InputStream
-import java.net.HttpURLConnection
-import java.net.URL
-import kotlinx.coroutines.runBlocking
 import org.json.JSONException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -61,18 +53,4 @@ class RestSqlListRepositoryTest {
             ListJsonParser.parse("""[{"id":1,"list":"Artikel"}]""")
         }
     }
-
-
-private class FakeConnection(
-   private val status: Int,
-   private val body: String,
-) : HttpURLConnection(URL("http://test.invalid")) {
-   var disconnected = false
-       private set
-   override fun getResponseCode() = status
-   override fun getInputStream(): InputStream = ByteArrayInputStream(body.toByteArray(Charsets.UTF_8))
-   override fun disconnect() { disconnected = true }
-   override fun usingProxy() = false
-   override fun connect() = Unit
-}
 }

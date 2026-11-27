@@ -15,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.example.listappviatable.data.ApiSettings
 import com.example.listappviatable.data.RestListRepository
-import com.example.listappviatable.ui.AuthActionException
 import com.example.listappviatable.ui.Login.LoginViewmodel
 import com.example.listappviatable.ui.SessionViewModel
 
@@ -91,18 +90,18 @@ private fun contentMaxWidth(windowSize: WindowWidthSizeClass) = when (windowSize
 // Testbereich
 @Preview(showBackground = true, widthDp = 360, heightDp = 740)
 @Composable
-fun ListAppPreview() = AppPreview(WindowWidthSizeClass.Compact)
+fun ListAppPreview() = AppPreview()
 
 @Preview(showBackground = true, widthDp = 700, heightDp = 900)
 @Composable
-fun ListAppMediumPreview() = AppPreview(WindowWidthSizeClass.Medium)
+fun ListAppMediumPreview() = AppPreview()
 
 @Preview(showBackground = true, widthDp = 1000, heightDp = 800)
 @Composable
-fun ListAppLargePreview() = AppPreview(WindowWidthSizeClass.Expanded)
+fun ListAppLargePreview() = AppPreview()
 
 @Composable
-private fun AppPreview(windowSize: WindowWidthSizeClass) {
+private fun AppPreview() {
 
 }
 
